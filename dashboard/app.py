@@ -20,6 +20,8 @@ st.markdown("""
     .block-container {
         padding-top: 1rem;
         padding-bottom: 0.5rem;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
     }
 
     h1 {
@@ -45,44 +47,37 @@ st.markdown("""
         font-size: 1.3rem !important;
         line-height: 1 !important;
     }
-        <style>
-        .block-container {
-            padding-left: 1.5rem;
-            padding-right: 1.5rem;
-        }
 
-        div[data-testid="column"] {
-            padding-left: 0.3rem;
-            padding-right: 0.3rem;
-        }
-    <style>
-    /* Reduce space after KPI metrics */
+    div[data-testid="column"] {
+        padding-left: 0.3rem;
+        padding-right: 0.3rem;
+    }
+
     div[data-testid="stHorizontalBlock"] {
         gap: 0.5rem;
     }
 
-    /* Reduce divider margins */
     hr {
         margin-top: 0px !important;
         margin-bottom: 0px !important;
     }
 
-    /* Reduce chart title spacing */
     .chart-title {
-        margin-top: 0px !important;
-        margin-bottom: -15px !important;
-        padding: 0 !important;
-        font-size: 20px;
+        font-size: 18px !important;
         font-weight: 600;
+        text-align: center;
+        margin-top: 10px !important;
+        margin-bottom: 15px !important;
+        padding: 5px 0;
+        line-height: 1.5;
+        color: inherit;
     }
 
-    /* Reduce Plotly chart top spacing */
     div[data-testid="stPlotlyChart"] {
         padding-top: 0px !important;
-        margin-top: -10px !important;
+        margin-top: 0px !important;
     }
 
-    /* Reduce vertical spacing between Streamlit elements */
     div[data-testid="stVerticalBlock"] {
         gap: 1rem;
     }
@@ -105,8 +100,8 @@ page = st.sidebar.radio(
         "Sales Overview",
         "Supplier Analysis",
         "Distributor Analysis",
-        "atc_analysis",
-        "otc_rx_analysis"
+        "ATC Analysis",
+        "OTC vs. RX Analysis"
     ]
 )
 
@@ -645,7 +640,206 @@ def show_distributor_analysis():
         fig_value.update_xaxes(tickformat=",.0f")
 
         st.plotly_chart(fig_value, use_container_width=True)
+# --------------------------------------------------
+# ATC Analysis
+# --------------------------------------------------
 
+def show_atc_analysis():
+
+    st.title("ATC Analysis")
+    st.subheader("Sales Performance by ATC Level 1 | 1401 vs 1402")
+
+    query = """
+    WITH T AS (
+        SELECT
+            fps.year,
+            COALESCE(LEFT(dp.atc_code, 1), 'Unknown') AS atc_level1,
+            SUM(fps.sales_value)::NUMERIC AS sales_value,
+            SUM(fps.sales_volume)::NUMERIC AS sales_volume
+        FROM fact_pharma_sales fps
+        INNER JOIN dim_product dp
+            ON fps.product_key = dp.product_key
+        GROUP BY
+            fps.year,
+            COALESCE(LEFT(dp.atc_code, 1), 'Unknown')
+    )
+
+    SELECT
+        year,
+        atc_level1,
+        sales_value,
+        sales_volume,
+
+        sales_value /
+            NULLIF(SUM(sales_value) OVER (PARTITION BY year), 0) * 100
+            AS sales_value_percentage,
+
+        sales_volume /
+            NULLIF(SUM(sales_volume) OVER (PARTITION BY year), 0) * 100
+            AS sales_volume_percentage
+
+    FROM T
+    ORDER BY atc_level1, year;
+    """
+
+    with engine.connect() as connection:
+        df = pd.read_sql(text(query), connection)
+
+    df["year"] = df["year"].astype(str)
+
+    # Convert sales measures to billions
+    df["sales_value_billion"] = df["sales_value"] / 1e9
+    df["sales_volume_billion"] = df["sales_volume"] / 1e9
+
+    # --------------------------------------------------
+    # Row 1: Sales Value and Sales Volume
+    # --------------------------------------------------
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        st.markdown(
+            '<p class="chart-title">Sales Value by ATC Level 1 (Billion IRR)</p>',
+            unsafe_allow_html=True
+        )
+
+        fig_value = px.bar(
+            df,
+            x="atc_level1",
+            y="sales_value_billion",
+            color="year",
+            barmode="group",
+            labels={
+                "atc_level1": "ATC Level 1",
+                "sales_value_billion": "Sales Value (Billion IRR)",
+                "year": "Year"
+            }
+        )
+
+        fig_value.update_layout(
+            height=400,
+            margin=dict(l=20, r=20, t=20, b=30),
+            xaxis_title="ATC Level 1",
+            yaxis_title="Billion IRR",
+            legend_title="Year"
+        )
+
+        fig_value.update_yaxes(tickformat=",.0f")
+
+        st.plotly_chart(fig_value, use_container_width=True)
+
+    with col2:
+
+        st.markdown(
+            '<p class="chart-title">Sales Volume by ATC Level 1 (Billion Units)</p>',
+            unsafe_allow_html=True
+        )
+
+        fig_volume = px.bar(
+            df,
+            x="atc_level1",
+            y="sales_volume_billion",
+            color="year",
+            barmode="group",
+            labels={
+                "atc_level1": "ATC Level 1",
+                "sales_volume_billion": "Sales Volume (Billion Units)",
+                "year": "Year"
+            }
+        )
+
+        fig_volume.update_layout(
+            height=400,
+            margin=dict(l=20, r=20, t=20, b=30),
+            xaxis_title="ATC Level 1",
+            yaxis_title="Billion Units",
+            legend_title="Year"
+        )
+
+        fig_volume.update_yaxes(tickformat=",.0f")
+
+        st.plotly_chart(fig_volume, use_container_width=True)
+
+    st.divider()
+
+# --------------------------------------------------
+# Row 2: Sales Value and Sales Volume Contribution
+# --------------------------------------------------
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        st.markdown(
+            '<p class="chart-title">Sales Value Contribution by ATC Level 1 (%)</p>',
+            unsafe_allow_html=True
+        )
+        
+        fig_value_pct = px.bar(
+            df,
+            x="year",
+            y="sales_value_percentage",
+            color="atc_level1",
+            barmode="relative",
+            labels={
+                "year": "Year",
+                "sales_value_percentage": "Contribution (%)",
+                "atc_level1": "ATC Level 1"
+            }
+        )
+
+        fig_value_pct.update_layout(
+            height=400,
+            margin=dict(l=20, r=20, t=20, b=30),
+            xaxis_title="Year",
+            yaxis_title="Contribution (%)",
+            legend_title="ATC Level 1"
+        )
+
+        fig_value_pct.update_yaxes(
+            range=[0, 100],
+            ticksuffix="%",
+            tickformat=".0f"
+        )
+
+        st.plotly_chart(fig_value_pct, use_container_width=True)
+
+    with col2:
+
+        st.markdown(
+            '<p class="chart-title">Sales Volume Contribution by ATC Level 1 (%)</p>',
+            unsafe_allow_html=True
+        )
+
+        fig_volume_pct = px.bar(
+            df,
+            x="year",
+            y="sales_volume_percentage",
+            color="atc_level1",
+            barmode="relative",
+            labels={
+                "year": "Year",
+                "sales_volume_percentage": "Contribution (%)",
+                "atc_level1": "ATC Level 1"
+            }
+        )
+
+        fig_volume_pct.update_layout(
+            height=400,
+            margin=dict(l=20, r=20, t=20, b=30),
+            xaxis_title="Year",
+            yaxis_title="Contribution (%)",
+            legend_title="ATC Level 1"
+        )
+
+        fig_volume_pct.update_yaxes(
+            range=[0, 100],
+            ticksuffix="%",
+            tickformat=".0f"
+        )
+
+        st.plotly_chart(fig_volume_pct, use_container_width=True)
 # --------------------------------------------------
 # Page navigation
 # --------------------------------------------------
@@ -658,3 +852,6 @@ elif page == "Supplier Analysis":
 
 elif page == "Distributor Analysis":
     show_distributor_analysis()
+
+elif page == "ATC Analysis":
+    show_atc_analysis()

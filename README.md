@@ -2,35 +2,36 @@
 
 ## Project Overview
 
-This project analyzes pharmaceutical sales data for the years 1401 and 1402 using Python, PostgreSQL, SQL, and Streamlit.
+This project analyzes pharmaceutical sales data for 1401 and 1402, using Python, PostgreSQL, SQL, and Streamlit.
 
-The main objective is to build a data pipeline, design a relational data warehouse, perform business analysis, and present key findings through an interactive dashboard.
+The goal is to build a data analytics solution that transforms raw pharmaceutical sales data into a structured database, answers business questions using SQL, and presents the results through interactive dashboards.
 
-## Technologies Used
+## Technologies
 
-- **Python** – Data extraction, transformation, and loading
-- **Pandas** – Data processing and analysis
-- **PostgreSQL** – Relational database and data warehouse
-- **SQL** – Business analysis and reporting
+- **Python** – Data extraction, cleaning, and transformation
+- **Pandas** – Data manipulation and analysis
+- **PostgreSQL** – Relational database and dimensional modeling
+- **SQL** – Business analysis and reporting queries
 - **SQLAlchemy** – Database connectivity
-- **Streamlit** – Dashboard development
+- **Streamlit** – Interactive dashboard development
 - **Plotly** – Data visualization
-- **uv** – Python dependency and environment management
+- **uv** – Python package and environment management
+- **Git & GitHub** – Version control
 
 ## Business Questions
 
 The analysis addresses the following business questions:
 
-1. Compare total Sales Value and Sales Volume between 1401 and 1402.
-2. Calculate Sales Value growth rate from 1401 to 1402.
-3. Calculate Sales Volume growth rate from 1401 to 1402.
-4. Identify the top 10 suppliers by Sales Value in 1402 and compare their performance with 1401.
-5. Compare Sales Volume for the same top 10 suppliers.
-6. Identify the top 10 distributors by Sales Volume in 1402 and compare their performance with 1401.
-7. Compare Sales Value for the same top 10 distributors.
+1. Compare Sales Value and Sales Volume between 1401 and 1402.
+2. Calculate Sales Value Growth Rate from 1401 to 1402.
+3. Calculate Sales Volume Growth Rate from 1401 to 1402.
+4. Identify the Top 10 Suppliers by Sales Value in 1402 and compare their performance with 1401.
+5. Compare Sales Volume for the same Top 10 Suppliers.
+6. Identify the Top 10 Distributors by Sales Volume in 1402 and compare their performance with 1401.
+7. Compare Sales Value for the same Top 10 Distributors.
 8. Analyze Sales Value and Sales Volume by ATC Level 1.
 9. Analyze the percentage contribution of each ATC Level 1 category to total Sales Value and Sales Volume.
-10. Compare Sales Value and Sales Volume between OTC and prescription products.
+10. Compare Sales Value and Sales Volume between OTC and prescription (Rx) products.
 
 ## Project Structure
 
@@ -51,12 +52,15 @@ pharma-analytics/
 │   └── processed/
 │
 ├── database/
+│
 ├── docs/
+│
 ├── notebooks/
 │
 ├── sql/
 │   ├── DatabaseAndTables/
 │   │   └── ddl.SQL
+│   │
 │   └── Questions/
 │       ├── q1.sql
 │       ├── q2.sql
@@ -80,128 +84,164 @@ pharma-analytics/
 ├── .env.example
 ├── .gitignore
 ├── .python-version
+├── README.md
 ├── pyproject.toml
-├── uv.lock
-└── README.md
+└── uv.lock
 ```
 
 ## Data Pipeline
 
-The project follows an ETL workflow:
+The data pipeline consists of the following steps:
 
-1. **Extract:** Read pharmaceutical sales data from Excel files for 1401 and 1402.
-2. **Transform:** Rename columns, add the year attribute, combine datasets, and perform data quality checks.
-3. **Load:** Load the processed data into PostgreSQL staging and dimensional tables.
-4. **Analyze:** Execute SQL queries to answer the business questions.
-5. **Visualize:** Present key findings through an interactive Streamlit dashboard.
+1. **Extract:** Read the Excel source files for 1401 and 1402.
+2. **Transform:** Clean the data, standardize column names, and combine both years into a single dataset.
+3. **Load:** Load the transformed data into the PostgreSQL staging table.
+4. **Build Dimensions:** Populate dimension tables for years, suppliers, distributors, and products.
+5. **Load Fact Table:** Populate the pharmaceutical sales fact table using the dimension keys.
+6. **Analyze:** Execute SQL queries to answer the business questions.
+7. **Visualize:** Present the results through interactive Streamlit dashboards.
 
 ## Database Design
 
-The PostgreSQL database follows a dimensional modeling approach.
+The PostgreSQL database uses a dimensional model consisting of the following tables:
 
-Main tables:
+**Staging Table**
+- `stg_pharma_sales`
 
-- `stg_pharma_sales` – Staging table containing the extracted sales records.
-- `dim_year` – Year dimension.
-- `dim_supplier` – Supplier dimension.
-- `dim_distributor` – Distributor dimension.
-- `dim_product` – Product dimension.
-- `fact_pharma_sales` – Fact table containing sales measures and dimension keys.
+**Dimension Tables**
+- `dim_year`
+- `dim_supplier`
+- `dim_distributor`
+- `dim_product`
 
-The fact table stores Sales Value, Sales Volume, package sales, and units per package.
+**Fact Table**
+- `fact_pharma_sales`
+
+The fact table stores sales transactions and references the corresponding dimension tables through foreign keys.
+
+## Dashboard
+
+The interactive dashboard is developed using Streamlit and Plotly.
+
+It includes the following analytical sections:
+
+### 1. Sales Overview
+
+Provides an overview of total Sales Value and Sales Volume for both years, including year-over-year growth rates.
+
+![Sales Overview](dashboard/screenshots/sales_overview.png)
+
+### 2. Supplier Analysis
+
+Identifies the Top 10 Suppliers ranked by Sales Value in 1402 and compares their Sales Value and Sales Volume across both years.
+
+![Supplier Analysis](dashboard/screenshots/Supplier_Analysis.png)
+
+### 3. Distributor Analysis
+
+Identifies the Top 10 Distributors ranked by Sales Volume in 1402 and compares their Sales Volume and Sales Value across both years.
+
+![Distributor Analysis](dashboard/screenshots/Distributor_Analysis.png)
+
+### 4. ATC Analysis
+
+Analyzes pharmaceutical sales by ATC Level 1, comparing sales performance and category contributions between 1401 and 1402.
+
+The dashboard includes four visualizations:
+
+- Sales Value by ATC Level 1 (Billion IRR)
+- Sales Volume by ATC Level 1 (Billion Units)
+- Sales Value Contribution by ATC Level 1 (%)
+- Sales Volume Contribution by ATC Level 1 (%)
+
+The contribution charts use 100% stacked columns to compare the distribution of sales across ATC categories in both years.
+
+**Sales Value and Sales Volume by ATC Level 1**
+
+![ATC Analysis - Sales](dashboard/screenshots/ATC_Analysis_1.png)
+
+**ATC Level 1 Contribution**
+
+![ATC Analysis - Contribution](dashboard/screenshots/ATC_Analysis_2.png)
+
+### 5. OTC vs. Rx Analysis
+
+Provides a comparison of Sales Value and Sales Volume between OTC and prescription products.
 
 ## Key Findings
 
-| Metric | 1401 | 1402 | Growth |
+### Sales Performance
+
+| Metric | 1401 | 1402 | Growth Rate |
 |---|---:|---:|---:|
 | Sales Value (IRR) | 1,062,507,886,955,704 | 1,634,538,034,537,490 | +53.84% |
 | Sales Volume (Units) | 57,606,675,838 | 53,940,718,165 | -6.36% |
 
 Key observations:
 
-- Sales Value increased by approximately 53.84%.
-- Sales Volume decreased by approximately 6.36%.
+- Total Sales Value increased by approximately 53.84% in 1402 compared with 1401.
+- Total Sales Volume decreased by approximately 6.36%.
 - Sales Value increased despite a decline in Sales Volume.
 
-## Dashboard
+## Data Assumptions and Business Rules
 
-The project includes an interactive dashboard developed with Streamlit and Plotly.
+- The year is derived from the source Excel filename.
+- `sales_volume` represents the number of units sold and is extracted from the Persian source column `فروش عددی`.
+- `sales_value` represents consumer sales value in IRR and is extracted from `فروش ریالی مصرف کننده`.
+- Negative sales records are preserved.
+- Inconsistencies in `units_per_package` are not used to recalculate sales volume; the original sales volume is treated as authoritative.
+- The product dimension uses a combination of IRC and year as its business key.
+- OTC values are interpreted as follows:
+  - `1` = OTC
+  - `0` = Prescription (Rx)
+- ATC Level 1 is derived from the first character of the ATC code.
+- Missing ATC codes are categorized as `Unknown`.
 
-### Sales Overview
+## How to Run the Project
 
-Provides an overview of annual sales performance, including total Sales Value, Sales Volume, and their growth rates.
-
-![Sales Overview Dashboard](dashboard/screenshots/sales_overview.png)
-
-### Supplier Analysis
-
-Compares Sales Value and Sales Volume for the top 10 suppliers ranked by Sales Value in 1402, alongside their performance in 1401.
-
-![Supplier Analysis Dashboard](dashboard/screenshots/Supplier_Analysis.png)
-
-### Distributor Analysis
-
-Compares Sales Volume and Sales Value for the top 10 distributors ranked by Sales Volume in 1402, alongside their performance in 1401.
-
-![Distributor Analysis Dashboard](dashboard/screenshots/Distributor_Analysis.png)
-
-## How to Run
-
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/nadernazari/pharma-analytics.git
 cd pharma-analytics
 ```
 
-### 2. Install dependencies
-
-This project uses `uv` for dependency management.
+### 2. Install Dependencies
 
 ```bash
 uv sync
 ```
 
-### 3. Configure environment variables
+### 3. Configure the Database Connection
 
-Create a `.env` file based on `.env.example`.
+Create a `.env` file in the project root based on `.env.example`.
 
-```bash
-cp .env.example .env
+```env
+DATABASE_URL=postgresql+psycopg://pharma_user:YOUR_PASSWORD@localhost:5432/pharma_analytics
 ```
 
-Update `DATABASE_URL` with your PostgreSQL connection details.
+Replace `YOUR_PASSWORD` with your PostgreSQL user's password.
 
-### 4. Prepare source data
+### 4. Create the Database
 
-The following Excel files are included in the repository:
+Create a PostgreSQL database named `pharma_analytics`.
 
-- `data/raw/1401.xlsx`
-- `data/raw/1402.xlsx`
-
-### 5. Create database tables
-
-Create the PostgreSQL database and execute the DDL script located at:
+Then execute the SQL script:
 
 ```text
 sql/DatabaseAndTables/ddl.SQL
 ```
 
-### 6. Run the ETL scripts
+### 5. Run the ETL Scripts
 
-Run the extraction script:
+Run the extraction and loading scripts:
 
 ```bash
 uv run python src/pharma_analytics/extract.py
-```
-
-Then load the dimensional data:
-
-```bash
 uv run python src/pharma_analytics/load_dimensions.py
 ```
 
-### 7. Run the dashboard
+### 6. Run the Dashboard
 
 ```bash
 uv run streamlit run dashboard/app.py
@@ -213,13 +253,6 @@ The dashboard will be available at:
 http://localhost:8501
 ```
 
-## Assumptions and Data Handling
+## Repository
 
-- Sales Volume is taken from the source column `فروش عددی`, representing the number of units sold.
-- Sales Value is taken from `فروش ریالی مصرف کننده`, representing consumer sales value in IRR.
-- The year attribute is assigned based on the source Excel filename.
-- Negative sales records are preserved.
-- `OTC = 1` is treated as OTC, and `OTC = 0` is treated as prescription (Rx).
-- ATC Level 1 is derived from the first character of the ATC code.
-- Missing ATC classifications are categorized as `Unknown`.
-- The source Excel files are included in the repository.
+GitHub: https://github.com/nadernazari/pharma-analytics
