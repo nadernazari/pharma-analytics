@@ -653,7 +653,7 @@ def show_atc_analysis():
     WITH T AS (
         SELECT
             fps.year,
-            COALESCE(LEFT(dp.atc_code, 1), 'Unknown') AS atc_level1,
+            COALESCE(UPPER(LEFT(dp.atc_code, 1)), 'Unknown') AS atc_level1,
             SUM(fps.sales_value)::NUMERIC AS sales_value,
             SUM(fps.sales_volume)::NUMERIC AS sales_volume
         FROM fact_pharma_sales fps
@@ -661,7 +661,7 @@ def show_atc_analysis():
             ON fps.product_key = dp.product_key
         GROUP BY
             fps.year,
-            COALESCE(LEFT(dp.atc_code, 1), 'Unknown')
+            COALESCE(UPPER(LEFT(dp.atc_code, 1)), 'Unknown')
     )
 
     SELECT

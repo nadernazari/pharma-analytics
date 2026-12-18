@@ -133,6 +133,43 @@ The database follows a Star Schema design, consisting of one fact table and four
 
 ![Pharma Analytics Data Model](docs/data_model.png)
 
+## Data Validation
+
+Several validation checks were performed to verify data completeness, consistency, referential integrity, and the accuracy of the ETL process.
+
+### Validation Checks
+
+| Validation | Result | Status |
+|---|---:|---|
+| Record counts across all tables | 121,397 fact records and 121,397 staging records | Passed |
+| NULL values in fact table key columns | 0 | Passed |
+| NULL values in Sales Volume | 0 | Passed |
+| Duplicate fact records | 0 | Passed |
+| Invalid foreign key references | 0 | Passed |
+| Sales reconciliation between Staging and Fact | No differences | Passed |
+| Business rule validation | 0 violations | Passed |
+
+### Sales Reconciliation
+
+Sales totals and record counts were compared between the staging and fact tables for both years.
+
+| Year | Staging Records | Fact Records | Sales Volume Difference | Sales Value Difference |
+|---|---:|---:|---:|---:|
+| 1401 | 56,627 | 56,627 | 0 | 0 |
+| 1402 | 64,770 | 64,770 | 0 | 0 |
+
+All record counts and sales totals matched exactly, confirming that the ETL process transferred the data without discrepancies.
+
+### Data Quality Note
+
+One record in the source Excel file had a NULL value in the `sales_value` column. This indicates that the Sales Value field was not correctly calculated or populated in the source data.
+
+The same NULL value was found in the staging and fact tables, confirming that the ETL process preserved the original source data.
+
+This value was intentionally not replaced with zero, since a missing sales value should not be interpreted as zero sales.
+
+**Note:** The original source data was preserved without modifying or estimating missing sales values.
+
 ## Dashboard
 
 The interactive dashboard is developed using Streamlit and Plotly.
