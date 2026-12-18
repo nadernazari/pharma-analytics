@@ -115,18 +115,19 @@ Key observations:
 
 ## Dashboard
 
-The Streamlit dashboard provides an overview of pharmaceutical sales performance between 1401 and 1402.
-
-It includes:
-- Sales Value growth KPI.
-- Sales Volume growth KPI.
-- Annual Sales Value comparison.
-- Annual Sales Volume comparison.
+The project includes an interactive dashboard built with Streamlit and Plotly.
 
 ### Sales Overview
 
+This page provides an overview of annual sales performance, including Sales Value and Sales Volume growth rates.
+
 ![Sales Overview Dashboard](dashboard/screenshots/sales_overview.png)
-![Sales Overview Dashboard](dashboard/screenshots/Supplier_Analysis.png)
+
+### Supplier Analysis
+
+This page compares the Sales Value and Sales Volume of the top 10 suppliers in 1402 against their performance in 1401.
+
+![Supplier Analysis Dashboard](dashboard/screenshots/Supplier_Analysis.png)
 
 ## How to Run
 
