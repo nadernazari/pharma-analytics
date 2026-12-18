@@ -888,7 +888,9 @@ def show_otc_analysis():
         / df.groupby("year")["sales_volume"].transform("sum")
         * 100
     )
-
+    # Treat year as a categorical variable
+    df["year"] = df["year"].astype(str)
+    
     # First row: Sales Value and Sales Volume
     col1, col2 = st.columns(2)
 
