@@ -67,10 +67,6 @@ print(f"\nDuplicate records: {duplicate_count}")
 if duplicate_count > 0:
     duplicates = df[df.duplicated(subset=key_columns, keep=False)]
     print(duplicates.sort_values(key_columns).head(20))
-
-
-#output_path = project_path / "data" / "processed" / "pharma_sales.csv"
-#df.to_csv(output_path, index=False, encoding="utf-8-sig")
 ## --------------------------------------------------------------------
 
 # %%
@@ -163,5 +159,4 @@ with engine.begin() as connection:
 
 print("Data successfully loaded into PostgreSQL.")
 # %%
-len(df["distributor"].unique())
-# %%
+

@@ -18,21 +18,6 @@ The goal is to build a data analytics solution that transforms raw pharmaceutica
 - **uv** – Python package and environment management
 - **Git & GitHub** – Version control
 
-## Business Questions
-
-The analysis addresses the following business questions:
-
-1. Compare Sales Value and Sales Volume between 1401 and 1402.
-2. Calculate Sales Value Growth Rate from 1401 to 1402.
-3. Calculate Sales Volume Growth Rate from 1401 to 1402.
-4. Identify the Top 10 Suppliers by Sales Value in 1402 and compare their performance with 1401.
-5. Compare Sales Volume for the same Top 10 Suppliers.
-6. Identify the Top 10 Distributors by Sales Volume in 1402 and compare their performance with 1401.
-7. Compare Sales Value for the same Top 10 Distributors.
-8. Analyze Sales Value and Sales Volume by ATC Level 1.
-9. Analyze the percentage contribution of each ATC Level 1 category to total Sales Value and Sales Volume.
-10. Compare Sales Value and Sales Volume between OTC and prescription (Rx) products.
-
 ## Project Structure
 
 ```text
@@ -115,6 +100,127 @@ The data pipeline consists of the following steps:
 5. **Load Fact Table:** Populate the pharmaceutical sales fact table using the dimension keys.
 6. **Analyze:** Execute SQL queries to answer the business questions.
 7. **Visualize:** Present the results through interactive Streamlit dashboards.
+## Data Extraction and Preparation
+
+The data extraction and preparation process is implemented in `src/pharma_analytics/extract.py` using Pandas and SQLAlchemy.
+
+### 1. Data Extraction
+
+The original Excel files for 1401 and 1402 are read using Pandas:
+
+- `1401.xlsx`
+- `1402.xlsx`
+
+The year is added to each dataset based on its source file, and both datasets are combined into a single DataFrame.
+
+The resulting dataset contains **121,397 records and 21 columns**, with a memory usage of approximately 58.3 MB.
+
+### 2. Data Cleaning and Standardization
+
+The preparation process includes:
+
+- Renaming Persian column names to standardized English column names.
+- Preserving important identifiers, such as IRC and generic codes, as string data types.
+- Converting Sales Value to a nullable integer type to preserve missing values.
+- Combining both years into a unified dataset.
+- Preserving negative sales records without modifying the original values.
+
+### 3. Data Quality Assessment
+
+Several checks were performed to evaluate data completeness, consistency, and validity before loading the data into PostgreSQL.
+
+#### Dataset Completeness
+
+| Column | Missing Values | 
+|---|---:|
+| manufacturer | 294 |
+| brand_owner | 244 |
+| manufacturer_country | 3 |
+| sales_value | 1 |
+| atc_code | 832 |
+| All other columns | 0 |
+
+The missing ATC codes were found exclusively in 1401 (832 records).
+
+#### Duplicate Records
+
+Duplicate records were checked using the following combination of columns:
+
+`IRC`, `supplier`, `distributor`, and `year`.
+
+**Result: 0 duplicate records.**
+
+#### Negative Sales Records
+
+Negative sales values were retained because they exist in the original source data.
+
+| Metric | 1401 | 1402 |
+|---|---:|---:|
+| Negative Sales Value records | 1 | 0 |
+| Negative Sales Volume records | 4 | 0 |
+
+These records were not removed or converted to positive values.
+
+#### Product Classification
+
+The distribution of OTC and Biological products was checked:
+
+| Classification | Flag | Records |
+|---|---:|---:|
+| Rx | 0 | 100,061 |
+| OTC | 1 | 21,336 |
+| Non-Biological | 0 | 119,101 |
+| Biological | 1 | 2,296 |
+
+No missing or unexpected flag values were found.
+
+### 4. Sales Volume Consistency Check
+
+Sales Volume was compared against the calculated package-based volume:
+
+`Calculated Volume = package_sales × units_per_package`
+
+The comparison identified **380 records** where the calculated volume differed from the reported Sales Volume.
+
+| Year | Inconsistent Records | Total Volume Difference |
+|---|---:|---:|
+| 1401 | 23 | -16,834,940 |
+| 1402 | 357 | -790,180,243 |
+| Total | 380 | -807,015,183 |
+
+The reported Sales Volume from the source files was retained as the authoritative measure. No corrections were applied based on package quantities because the source data contains inconsistencies in this calculation.
+
+### 5. Yearly Data Summary
+
+| Metric | 1401 | 1402 |
+|---|---:|---:|
+| Total Records | 56,627 | 64,770 |
+| Unique Products (IRC) | 10,907 | 10,558 |
+| Unique Suppliers | 307 | 309 |
+| Unique Distributors | 42 | 39 |
+| Total Sales Volume | 57,606,675,838 | 53,940,718,165 |
+| Total Sales Value (IRR) | 1,062,507,886,955,704 | 1,634,538,034,537,490 |
+
+### 6. Loading into PostgreSQL Staging
+
+After extraction and preparation, the combined dataset is loaded into the `stg_pharma_sales` table.
+
+The previous staging data is truncated before each load to ensure that the staging table contains the latest complete source dataset.
+
+Data is inserted in batches of 2,000 records using Pandas and SQLAlchemy.
+
+The staging table serves as the source for loading the dimension and fact tables.
+
+### 7. Source Data Limitations
+
+The source Excel files contain data quality limitations that were identified during the preparation process:
+
+- **Sales Value:** The Sales Value column in the source data is not reliably calculated or populated. One record contains a missing value. Original values were retained without attempting to recalculate or estimate them.
+- **Sales Volume:** 380 records have discrepancies between the reported Sales Volume and the package-based calculation. The reported Sales Volume was retained.
+- **Missing ATC Codes:** 832 records in 1401 have no ATC code. These records are categorized as `Unknown` in the ATC analysis.
+- **Negative Sales:** Negative Sales Value and Sales Volume records were preserved as provided in the source files.
+
+These limitations were documented rather than corrected through assumptions, ensuring that the analysis remains traceable to the original source data.
 
 ## Database Design
 
