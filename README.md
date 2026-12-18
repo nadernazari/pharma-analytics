@@ -40,12 +40,19 @@ pharma-analytics/
 ├── dashboard/
 │   ├── app.py
 │   └── screenshots/
-│       └── sales_overview.png
+│       ├── sales_overview.png
+│       ├── Supplier_Analysis.png
+│       └── Distributor_Analysis.png
 │
 ├── data/
-│   └── raw/
-│       ├── 1401.xlsx
-│       └── 1402.xlsx
+│   ├── raw/
+│   │   ├── 1401.xlsx
+│   │   └── 1402.xlsx
+│   └── processed/
+│
+├── database/
+├── docs/
+├── notebooks/
 │
 ├── sql/
 │   ├── DatabaseAndTables/
@@ -64,8 +71,11 @@ pharma-analytics/
 │
 ├── src/
 │   └── pharma_analytics/
+│       ├── __init__.py
 │       ├── extract.py
 │       └── load_dimensions.py
+│
+├── tests/
 │
 ├── .env.example
 ├── .gitignore
@@ -83,7 +93,7 @@ The project follows an ETL workflow:
 2. **Transform:** Rename columns, add the year attribute, combine datasets, and perform data quality checks.
 3. **Load:** Load the processed data into PostgreSQL staging and dimensional tables.
 4. **Analyze:** Execute SQL queries to answer the business questions.
-5. **Visualize:** Present key findings through a Streamlit dashboard.
+5. **Visualize:** Present key findings through an interactive Streamlit dashboard.
 
 ## Database Design
 
@@ -111,36 +121,42 @@ Key observations:
 
 - Sales Value increased by approximately 53.84%.
 - Sales Volume decreased by approximately 6.36%.
-- The increase in sales value occurred despite a decline in sales volume.
+- Sales Value increased despite a decline in Sales Volume.
 
 ## Dashboard
 
-The project includes an interactive dashboard built with Streamlit and Plotly.
+The project includes an interactive dashboard developed with Streamlit and Plotly.
 
 ### Sales Overview
 
-This page provides an overview of annual sales performance, including Sales Value and Sales Volume growth rates.
+Provides an overview of annual sales performance, including total Sales Value, Sales Volume, and their growth rates.
 
 ![Sales Overview Dashboard](dashboard/screenshots/sales_overview.png)
 
 ### Supplier Analysis
 
-This page compares the Sales Value and Sales Volume of the top 10 suppliers in 1402 against their performance in 1401.
+Compares Sales Value and Sales Volume for the top 10 suppliers ranked by Sales Value in 1402, alongside their performance in 1401.
 
 ![Supplier Analysis Dashboard](dashboard/screenshots/Supplier_Analysis.png)
+
+### Distributor Analysis
+
+Compares Sales Volume and Sales Value for the top 10 distributors ranked by Sales Volume in 1402, alongside their performance in 1401.
+
+![Distributor Analysis Dashboard](dashboard/screenshots/Distributor_Analysis.png)
 
 ## How to Run
 
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/nadernazari/pharma-analytics.git
 cd pharma-analytics
 ```
 
 ### 2. Install dependencies
 
-This project uses `uv`.
+This project uses `uv` for dependency management.
 
 ```bash
 uv sync
@@ -158,15 +174,14 @@ Update `DATABASE_URL` with your PostgreSQL connection details.
 
 ### 4. Prepare source data
 
-The expected filenames are:
+The following Excel files are included in the repository:
 
-- `1401.xlsx`
-- `1402.xlsx`
-
+- `data/raw/1401.xlsx`
+- `data/raw/1402.xlsx`
 
 ### 5. Create database tables
 
-Create the PostgreSQL database and execute the DDL script located in:
+Create the PostgreSQL database and execute the DDL script located at:
 
 ```text
 sql/DatabaseAndTables/ddl.SQL
@@ -174,9 +189,13 @@ sql/DatabaseAndTables/ddl.SQL
 
 ### 6. Run the ETL scripts
 
+Run the extraction script:
+
 ```bash
 uv run python src/pharma_analytics/extract.py
 ```
+
+Then load the dimensional data:
 
 ```bash
 uv run python src/pharma_analytics/load_dimensions.py
@@ -196,10 +215,11 @@ http://localhost:8501
 
 ## Assumptions and Data Handling
 
-- Sales Volume is taken from the source column `فروش عددی`, representing units sold.
+- Sales Volume is taken from the source column `فروش عددی`, representing the number of units sold.
 - Sales Value is taken from `فروش ریالی مصرف کننده`, representing consumer sales value in IRR.
 - The year attribute is assigned based on the source Excel filename.
 - Negative sales records are preserved.
-- OTC = 1 is treated as OTC, and OTC = 0 is treated as prescription (Rx).
+- `OTC = 1` is treated as OTC, and `OTC = 0` is treated as prescription (Rx).
 - ATC Level 1 is derived from the first character of the ATC code.
 - Missing ATC classifications are categorized as `Unknown`.
+- The source Excel files are included in the repository.

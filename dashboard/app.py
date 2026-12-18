@@ -8,10 +8,13 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 
 
+# Page configuration
 st.set_page_config(
     page_title="Pharma Analytics",
     layout="wide"
 )
+
+# Custom CSS
 st.markdown("""
 <style>
     .block-container {
@@ -42,12 +45,49 @@ st.markdown("""
         font-size: 1.3rem !important;
         line-height: 1 !important;
     }
+        <style>
+        .block-container {
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+        }
+
+        div[data-testid="column"] {
+            padding-left: 0.3rem;
+            padding-right: 0.3rem;
+        }
+    <style>
+    /* Reduce space after KPI metrics */
+    div[data-testid="stHorizontalBlock"] {
+        gap: 0.5rem;
+    }
+
+    /* Reduce divider margins */
+    hr {
+        margin-top: 0px !important;
+        margin-bottom: 0px !important;
+    }
+
+    /* Reduce chart title spacing */
+    .chart-title {
+        margin-top: 0px !important;
+        margin-bottom: -15px !important;
+        padding: 0 !important;
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    /* Reduce Plotly chart top spacing */
+    div[data-testid="stPlotlyChart"] {
+        padding-top: 0px !important;
+        margin-top: -10px !important;
+    }
+
+    /* Reduce vertical spacing between Streamlit elements */
+    div[data-testid="stVerticalBlock"] {
+        gap: 1rem;
+    }
 </style>
 """, unsafe_allow_html=True)
-
-st.title("Pharma Analytics Dashboard")
-st.subheader("Sales Overview | 1401 vs 1402")
-
 
 # Database connection
 project_path = Path(__file__).resolve().parents[1]
@@ -56,107 +96,565 @@ load_dotenv(project_path / ".env")
 engine = create_engine(os.getenv("DATABASE_URL"))
 
 
-# Read data
-query = """
-SELECT
-    year,
-    SUM(sales_value) AS sales_value,
-    SUM(sales_volume) AS sales_volume
-FROM fact_pharma_sales
-GROUP BY year
-ORDER BY year;
-"""
+# Sidebar navigation
+st.sidebar.title("Pharma Analytics")
 
-with engine.connect() as connection:
-    df = pd.read_sql(text(query), connection)
+page = st.sidebar.radio(
+    "Navigation",
+    [
+        "Sales Overview",
+        "Supplier Analysis",
+        "Distributor Analysis",
+        "atc_analysis",
+        "otc_rx_analysis"
+    ]
+)
 
+def format_number(value):
+    return f"{value:,.0f}"
 
 # Calculate growth
-sales_value_growth = (
-    (df.iloc[1]["sales_value"] - df.iloc[0]["sales_value"])
-    / df.iloc[0]["sales_value"]
-) * 100
+def calculate_growth(value_1401, value_1402):
 
-sales_volume_growth = (
-    (df.iloc[1]["sales_volume"] - df.iloc[0]["sales_volume"])
-    / df.iloc[0]["sales_volume"]
-) * 100
+    if value_1401 == 0:
+        return None
+
+    return ((value_1402 - value_1401) / value_1401) * 100
 
 
-# Prepare data
-df["year"] = df["year"].astype(str)
-df["sales_value_billion"] = df["sales_value"] / 1_000_000_000
-df["sales_volume_billion"] = df["sales_volume"] / 1_000_000_000
+# --------------------------------------------------
+# Sales Overview
+# --------------------------------------------------
 
+def show_sales_overview():
 
-# KPI Cards
-col1, col2 = st.columns(2)
+    st.title("Pharma Analytics Dashboard")
+    st.subheader("Sales Overview | 1401 vs 1402")
 
-col1.metric(
-    "Sales Value Growth",
-    f"{sales_value_growth:+.2f}%"
-)
+    query = """
+    SELECT
+        year,
+        SUM(sales_value) AS sales_value,
+        SUM(sales_volume) AS sales_volume
+    FROM fact_pharma_sales
+    GROUP BY year
+    ORDER BY year;
+    """
 
-col2.metric(
-    "Sales Volume Growth",
-    f"{sales_volume_growth:+.2f}%"
-)
+    with engine.connect() as connection:
+        df = pd.read_sql(text(query), connection)
 
-
-st.divider()
-
-# Charts
-col1, col2 = st.columns(2)
-
-with col1:
-    fig1 = px.bar(
-        df,
-        x="year",
-        y="sales_value_billion",
-        title="Sales Value (Billion IRR)",
-        text="sales_value_billion"
+    sales_value_growth = calculate_growth(
+        df.iloc[0]["sales_value"],
+        df.iloc[1]["sales_value"]
     )
 
-    fig1.update_traces(
-        texttemplate="%{y:,.0f}",
-        textposition="outside"
+    sales_volume_growth = calculate_growth(
+        df.iloc[0]["sales_volume"],
+        df.iloc[1]["sales_volume"]
     )
 
-    fig1.update_layout(
-        height=350,
-        margin=dict(l=20, r=20, t=60, b=30),
-        xaxis_title="Year",
-        yaxis_title="Billion IRR",
-        xaxis=dict(type="category"),
-        showlegend=False
+    df["year"] = df["year"].astype(str)
+    df["sales_value_billion"] = df["sales_value"] / 1_000_000_000
+    df["sales_volume_billion"] = df["sales_volume"] / 1_000_000_000
+
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        "Sales Value Growth",
+        f"{sales_value_growth:+.2f}%"
     )
 
-    st.plotly_chart(fig1, use_container_width=True)
-
-
-with col2:
-    fig2 = px.bar(
-        df,
-        x="year",
-        y="sales_volume_billion",
-        title="Sales Volume (Billion Units)",
-        text="sales_volume_billion"
+    col2.metric(
+        "Sales Volume Growth",
+        f"{sales_volume_growth:+.2f}%"
     )
 
-    fig2.update_traces(
-        texttemplate="%{y:,.2f}",
-        textposition="outside"
+    st.markdown("""
+    <style>
+        hr {
+            margin-top: -15px !important;
+            margin-bottom: -15px !important;
+        }
+
+        div[data-testid="stPlotlyChart"] {
+            margin-top: -10px !important;
+        }
+    </style>
+    <hr>
+""", unsafe_allow_html=True)
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        fig1 = px.bar(
+            df,
+            x="year",
+            y="sales_value_billion",
+            title="Sales Value (Billion IRR)",
+            text="sales_value_billion"
+        )
+
+        fig1.update_traces(
+            texttemplate="%{y:,.0f}",
+            textposition="outside"
+        )
+
+        fig1.update_layout(
+            height=350,
+            margin=dict(l=20, r=20, t=60, b=30),
+            xaxis_title="Year",
+            yaxis_title="Billion IRR",
+            xaxis=dict(type="category"),
+            showlegend=False
+        )
+
+        st.plotly_chart(fig1, use_container_width=True)
+
+    with col2:
+
+        fig2 = px.bar(
+            df,
+            x="year",
+            y="sales_volume_billion",
+            title="Sales Volume (Billion Units)",
+            text="sales_volume_billion"
+        )
+
+        fig2.update_traces(
+            texttemplate="%{y:,.2f}",
+            textposition="outside"
+        )
+
+        fig2.update_layout(
+            height=350,
+            margin=dict(l=20, r=20, t=60, b=30),
+            xaxis_title="Year",
+            yaxis_title="Billion Units",
+            xaxis=dict(type="category"),
+            showlegend=False
+        )
+
+        st.plotly_chart(fig2, use_container_width=True)
+
+
+# --------------------------------------------------
+# Supplier Analysis
+# --------------------------------------------------
+
+def show_supplier_analysis():
+
+    st.title("Supplier Analysis")
+    st.subheader("Top 10 Suppliers by Sales Value | 1402")
+
+    query = """
+    WITH T1 AS (
+        SELECT
+            supplier_key,
+            SUM(sales_value) AS sales_value_1402
+        FROM fact_pharma_sales
+        WHERE year = 1402
+        GROUP BY supplier_key
+        ORDER BY sales_value_1402 DESC
+        LIMIT 10
     )
 
-    fig2.update_layout(
-        height=350,
-        margin=dict(l=20, r=20, t=60, b=30),
-        xaxis_title="Year",
-        yaxis_title="Billion Units",
-        xaxis=dict(type="category"),
-        showlegend=False
+    SELECT
+        ds.supplier_name,
+        fps.supplier_key,
+
+        SUM(CASE
+            WHEN fps.year = 1401
+            THEN fps.sales_value ELSE 0
+        END) AS sales_value_1401,
+
+        SUM(CASE
+            WHEN fps.year = 1402
+            THEN fps.sales_value ELSE 0
+        END) AS sales_value_1402,
+
+        SUM(CASE
+            WHEN fps.year = 1401
+            THEN fps.sales_volume ELSE 0
+        END) AS sales_volume_1401,
+
+        SUM(CASE
+            WHEN fps.year = 1402
+            THEN fps.sales_volume ELSE 0
+        END) AS sales_volume_1402
+
+    FROM fact_pharma_sales fps
+
+    INNER JOIN dim_supplier ds
+        ON fps.supplier_key = ds.supplier_key
+
+    INNER JOIN T1
+        ON T1.supplier_key = fps.supplier_key
+
+    GROUP BY
+        ds.supplier_name,
+        fps.supplier_key
+
+    ORDER BY MAX(T1.sales_value_1402) DESC;
+    """
+
+    with engine.connect() as connection:
+        df = pd.read_sql(text(query), connection)
+
+    # Calculate total values
+    total_value_1401 = df["sales_value_1401"].sum()
+    total_value_1402 = df["sales_value_1402"].sum()
+
+    total_volume_1401 = df["sales_volume_1401"].sum()
+    total_volume_1402 = df["sales_volume_1402"].sum()
+
+    value_growth = calculate_growth(
+        total_value_1401,
+        total_value_1402
     )
 
-    st.plotly_chart(fig2, use_container_width=True)
+    volume_growth = calculate_growth(
+        total_volume_1401,
+        total_volume_1402
+    )
 
-    engine.dispose()
+    # KPI Cards
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric(
+        "Sales Value (Billion IRR)",
+        f"{total_value_1402 / 1_000_000_000:,.2f}"
+    )
+
+    col2.metric(
+        "Sales Value Growth",
+        f"{value_growth:+.2f}%" if value_growth is not None else "N/A"
+    )
+
+    col3.metric(
+        "Sales Volume (Billion Units)",
+        f"{total_volume_1402 / 1_000_000_000:,.2f}"
+    )
+
+    col4.metric(
+        "Sales Volume Growth",
+        f"{volume_growth:+.2f}%" if volume_growth is not None else "N/A"
+    )
+
+    st.divider()
+
+    # Prepare Sales Value chart
+    df["sales_value_1401_billion"] = (
+        df["sales_value_1401"] / 1_000_000_000
+    )
+
+    df["sales_value_1402_billion"] = (
+        df["sales_value_1402"] / 1_000_000_000
+    )
+
+    value_df = df.melt(
+        id_vars="supplier_name",
+        value_vars=[
+            "sales_value_1401_billion",
+            "sales_value_1402_billion"
+        ],
+        var_name="year",
+        value_name="sales_value"
+    )
+
+    value_df["year"] = value_df["year"].map({
+        "sales_value_1401_billion": "1401",
+        "sales_value_1402_billion": "1402"
+    })
+
+    # Prepare Sales Volume chart
+    df["sales_volume_1401_billion"] = (
+        df["sales_volume_1401"] / 1_000_000_000
+    )
+
+    df["sales_volume_1402_billion"] = (
+        df["sales_volume_1402"] / 1_000_000_000
+    )
+
+    volume_df = df.melt(
+        id_vars="supplier_name",
+        value_vars=[
+            "sales_volume_1401_billion",
+            "sales_volume_1402_billion"
+        ],
+        var_name="year",
+        value_name="sales_volume"
+    )
+
+    volume_df["year"] = volume_df["year"].map({
+        "sales_volume_1401_billion": "1401",
+        "sales_volume_1402_billion": "1402"
+    })
+
+    # Charts
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        fig1 = px.bar(
+            value_df,
+            x="sales_value",
+            y="supplier_name",
+            color="year",
+            barmode="group",
+            orientation="h",
+            title="Sales Value per Supplier (Billion IRR)"
+        )
+
+        fig1.update_layout(
+            height=500,
+            margin=dict(l=20, r=20, t=60, b=30),
+            xaxis_title="Billion IRR",
+            yaxis_title="Supplier",
+            legend_title="Year",
+            yaxis=dict(categoryorder="array", categoryarray=df["supplier_name"].tolist()[::-1])
+        )
+
+        st.plotly_chart(fig1, use_container_width=True)
+
+    with col2:
+
+        fig2 = px.bar(
+            volume_df,
+            x="sales_volume",
+            y="supplier_name",
+            color="year",
+            barmode="group",
+            orientation="h",
+            title="Sales Volume per Supplier (Billion Units)"
+        )
+
+        fig2.update_layout(
+            height=500,
+            margin=dict(l=20, r=20, t=60, b=30),
+            xaxis_title="Billion Units",
+            yaxis_title="Supplier",
+            legend_title="Year",
+            yaxis=dict(categoryorder="array", categoryarray=df["supplier_name"].tolist()[::-1])
+        )
+
+        st.plotly_chart(fig2, use_container_width=True)
+
+# --------------------------------------------------
+# Distributor Analysis
+# --------------------------------------------------
+def show_distributor_analysis():
+    st.title("Distributor Analysis")
+    st.caption("Top 10 distributors ranked by Sales Volume in 1402")
+
+    query = text("""
+        WITH T1 AS (
+            SELECT
+                distributor_key,
+                SUM(sales_volume) AS rank_sales_volume
+            FROM fact_pharma_sales
+            WHERE year = 1402
+            GROUP BY distributor_key
+            ORDER BY rank_sales_volume DESC
+            LIMIT 10
+        ),
+        T2 AS (
+            SELECT
+                dd.distributor_key,
+                dd.distributor_name,
+                T1.rank_sales_volume,
+
+                SUM(CASE WHEN fps.year = 1401
+                    THEN fps.sales_volume ELSE 0 END) AS sales_volume_1401,
+
+                SUM(CASE WHEN fps.year = 1402
+                    THEN fps.sales_volume ELSE 0 END) AS sales_volume_1402,
+
+                SUM(CASE WHEN fps.year = 1401
+                    THEN fps.sales_value ELSE 0 END) AS sales_value_1401,
+
+                SUM(CASE WHEN fps.year = 1402
+                    THEN fps.sales_value ELSE 0 END) AS sales_value_1402
+
+            FROM fact_pharma_sales fps
+            INNER JOIN dim_distributor dd
+                ON fps.distributor_key = dd.distributor_key
+            INNER JOIN T1
+                ON fps.distributor_key = T1.distributor_key
+            GROUP BY
+                dd.distributor_key,
+                dd.distributor_name,
+                T1.rank_sales_volume
+        )
+        SELECT
+            *,
+            ROUND(
+                (sales_volume_1402 - sales_volume_1401) * 100.0
+                / NULLIF(sales_volume_1401, 0), 2
+            ) AS sales_volume_growth,
+
+            ROUND(
+                (sales_value_1402 - sales_value_1401) * 100.0
+                / NULLIF(sales_value_1401, 0), 2
+            ) AS sales_value_growth
+
+        FROM T2
+        ORDER BY rank_sales_volume DESC
+    """)
+
+    df = pd.read_sql(query, engine)
+
+    # KPI Metrics
+    total_volume_1401 = df["sales_volume_1401"].sum()
+    total_volume_1402 = df["sales_volume_1402"].sum()
+
+    total_value_1401 = df["sales_value_1401"].sum()
+    total_value_1402 = df["sales_value_1402"].sum()
+
+    volume_growth = (
+        (total_volume_1402 - total_volume_1401)
+        / total_volume_1401 * 100
+    )
+
+    value_growth = (
+        (total_value_1402 - total_value_1401)
+        / total_value_1401 * 100
+    )
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric(
+        "Sales Volume (1402)",
+        f"{total_volume_1402 / 1e9:,.2f} Billion",
+        f"{volume_growth:,.2f}%"
+    )
+
+    col2.metric(
+        "Sales Value (1402)",
+        f"{total_value_1402 / 1e9:,.2f} Billion",
+        f"{value_growth:.2f}%"
+    )
+
+    col3.metric(
+        "Volume Growth",
+        f"{volume_growth:.2f}%"
+    )
+
+    col4.metric(
+        "Value Growth",
+        f"{value_growth:.2f}%"
+    )
+
+    st.divider()
+
+    # Sales Volume Chart
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown(
+            "<p style='font-size: 20px; font-weight: 600;'>"
+            "Sales Volume – Top 10 Distributors</p>",
+            unsafe_allow_html=True
+        )
+
+        volume_df = df.melt(
+            id_vars="distributor_name",
+            value_vars=["sales_volume_1401", "sales_volume_1402"],
+            var_name="Year",
+            value_name="Sales Volume"
+        )
+
+        volume_df["Year"] = volume_df["Year"].map({
+            "sales_volume_1401": "1401",
+            "sales_volume_1402": "1402"
+        })
+
+        volume_df["Sales Volume"] = volume_df["Sales Volume"] / 1e9
+
+        fig_volume = px.bar(
+            volume_df,
+            x="Sales Volume",
+            y="distributor_name",
+            color="Year",
+            barmode="group",
+            orientation="h",
+            labels={
+                "distributor_name": "Distributor",
+                "Sales Volume": "Sales Volume (Billion)"
+            }
+        )
+
+        fig_volume.update_layout(
+            yaxis={
+                "categoryorder": "array",
+                "categoryarray": df["distributor_name"].tolist()[::-1]
+            },
+            height=550,
+            yaxis_title=None
+        )
+
+        fig_volume.update_xaxes(tickformat=",.0f")
+
+        st.plotly_chart(fig_volume, use_container_width=True)
+
+
+    with col2:
+        st.markdown(
+            "<p style='font-size: 20px; font-weight: 600;'>"
+            "Sales Value – Same Top 10 Distributors</p>",
+            unsafe_allow_html=True
+        )
+
+        value_df = df.melt(
+            id_vars="distributor_name",
+            value_vars=["sales_value_1401", "sales_value_1402"],
+            var_name="Year",
+            value_name="Sales Value"
+        )
+
+        value_df["Year"] = value_df["Year"].map({
+            "sales_value_1401": "1401",
+            "sales_value_1402": "1402"
+        })
+
+        value_df["Sales Value"] = value_df["Sales Value"] / 1e9
+
+        fig_value = px.bar(
+            value_df,
+            x="Sales Value",
+            y="distributor_name",
+            color="Year",
+            barmode="group",
+            orientation="h",
+            labels={
+                "distributor_name": "Distributor",
+                "Sales Value": "Sales Value (Billion IRR)"
+            }
+        )
+
+        fig_value.update_layout(
+            yaxis={
+                "categoryorder": "array",
+                "categoryarray": df["distributor_name"].tolist()[::-1]
+            },
+            height=550,
+            yaxis_title=None
+        )
+
+        fig_value.update_xaxes(tickformat=",.0f")
+
+        st.plotly_chart(fig_value, use_container_width=True)
+
+# --------------------------------------------------
+# Page navigation
+# --------------------------------------------------
+
+if page == "Sales Overview":
+    show_sales_overview()
+
+elif page == "Supplier Analysis":
+    show_supplier_analysis()
+
+elif page == "Distributor Analysis":
+    show_distributor_analysis()
