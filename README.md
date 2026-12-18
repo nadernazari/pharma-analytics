@@ -126,6 +126,7 @@ It includes:
 ### Sales Overview
 
 ![Sales Overview Dashboard](dashboard/screenshots/sales_overview.png)
+![Sales Overview Dashboard](dashboard/screenshots/Supplier_Analysis.png)
 
 ## How to Run
 
