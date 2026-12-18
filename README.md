@@ -43,7 +43,11 @@ pharma-analytics/
 │   └── screenshots/
 │       ├── sales_overview.png
 │       ├── Supplier_Analysis.png
-│       └── Distributor_Analysis.png
+│       ├── Distributor_Analysis.png
+│       ├── ATC_Analysis_1.png
+│       ├── ATC_Analysis_2.png
+│       ├── OTCvsRxAnalysis_1.png
+│       └── OTCvsRxAnalysis_2.png
 │
 ├── data/
 │   ├── raw/
@@ -51,16 +55,9 @@ pharma-analytics/
 │   │   └── 1402.xlsx
 │   └── processed/
 │
-├── database/
-│
-├── docs/
-│
-├── notebooks/
-│
 ├── sql/
 │   ├── DatabaseAndTables/
 │   │   └── ddl.SQL
-│   │
 │   └── Questions/
 │       ├── q1.sql
 │       ├── q2.sql
@@ -79,8 +76,6 @@ pharma-analytics/
 │       ├── extract.py
 │       └── load_dimensions.py
 │
-├── tests/
-│
 ├── .env.example
 ├── .gitignore
 ├── .python-version
@@ -88,6 +83,19 @@ pharma-analytics/
 ├── pyproject.toml
 └── uv.lock
 ```
+
+### Directory Description
+
+- **dashboard/**: Contains the Streamlit application and dashboard screenshots.
+- **data/raw/**: Contains the original pharmaceutical sales Excel files for 1401 and 1402.
+- **data/processed/**: Reserved for processed data generated during the ETL process.
+- **sql/DatabaseAndTables/**: Contains SQL scripts for database and table creation.
+- **sql/Questions/**: Contains SQL queries answering the ten business questions in the assignment.
+- **src/pharma_analytics/**: Contains Python scripts for data extraction and dimension loading.
+- **pyproject.toml**: Defines project dependencies and configuration.
+- **uv.lock**: Locks dependency versions for reproducible environments.
+- **.env.example**: Provides an example of the required environment variables.
+- **.gitignore**: Specifies files and directories excluded from Git.
 
 ## Data Pipeline
 
