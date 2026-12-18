@@ -51,24 +51,33 @@ pharma-analytics/
 │
 ├── data/
 │   ├── raw/
-│   │   ├── 1401.xlsx
-│   │   └── 1402.xlsx
-│   └── processed/
+│       ├── 1401.xlsx
+│       └── 1402.xlsx
+│   
+│
+├── docs/
 │
 ├── sql/
 │   ├── DatabaseAndTables/
 │   │   └── ddl.SQL
-│   └── Questions/
-│       ├── q1.sql
-│       ├── q2.sql
-│       ├── q3.sql
-│       ├── q4.sql
-│       ├── q5.sql
-│       ├── q6.sql
-│       ├── q7.sql
-│       ├── q8.sql
-│       ├── q9.sql
-│       └── q10.sql
+│   │
+│   ├── PostgreSQL Dump/
+│   │   └── pharma_analytics_dump.sql
+│   │
+│   ├── Questions/
+│   │   ├── q1.sql
+│   │   ├── q2.sql
+│   │   ├── q3.sql
+│   │   ├── q4.sql
+│   │   ├── q5.sql
+│   │   ├── q6.sql
+│   │   ├── q7.sql
+│   │   ├── q8.sql
+│   │   ├── q9.sql
+│   │   └── q10.sql
+│   │
+│   └── Validation/
+│       └── data_validation.sql
 │
 ├── src/
 │   └── pharma_analytics/
@@ -86,17 +95,15 @@ pharma-analytics/
 
 ### Directory Description
 
-- **dashboard/**: Contains the Streamlit application and dashboard screenshots.
-- **data/raw/**: Contains the original pharmaceutical sales Excel files for 1401 and 1402.
-- **data/processed/**: Reserved for processed data generated during the ETL process.
-- **sql/DatabaseAndTables/**: Contains SQL scripts for database and table creation.
-- **sql/Questions/**: Contains SQL queries answering the ten business questions in the assignment.
-- **src/pharma_analytics/**: Contains Python scripts for data extraction and dimension loading.
-- **pyproject.toml**: Defines project dependencies and configuration.
-- **uv.lock**: Locks dependency versions for reproducible environments.
-- **.env.example**: Provides an example of the required environment variables.
-- **.gitignore**: Specifies files and directories excluded from Git.
-
+- **dashboard/** – Streamlit dashboard application and screenshots of the visualizations.
+- **data/raw/** – Original Excel source files for 1401 and 1402.
+- **data/processed/** – Processed datasets generated during the ETL workflow.
+- **docs/** – Project documentation and supporting diagrams.
+- **sql/DatabaseAndTables/** – SQL scripts for creating the database and tables.
+- **sql/PostgreSQL Dump/** – Full PostgreSQL database dump, including schema and data.
+- **sql/Questions/** – SQL queries addressing the ten business questions in the assignment.
+- **sql/Validation/** – SQL queries for data quality, integrity, and ETL validation.
+- **src/pharma_analytics/** – Python scripts for data extraction and loading dimension tables.
 ## Data Pipeline
 
 The data pipeline consists of the following steps:
