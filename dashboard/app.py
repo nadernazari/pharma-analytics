@@ -841,6 +841,156 @@ def show_atc_analysis():
 
         st.plotly_chart(fig_volume_pct, use_container_width=True)
 # --------------------------------------------------
+# OTC vs. RX Analysis
+# --------------------------------------------------
+def show_otc_analysis():
+
+    st.title("OTC vs. Rx Analysis")
+
+    query = """
+        SELECT
+            dp."OTC",
+            fps.year,
+            SUM(fps.sales_value) AS sales_value,
+            SUM(fps.sales_volume) AS sales_volume
+        FROM fact_pharma_sales fps
+        INNER JOIN dim_product dp
+            ON fps.product_key = dp.product_key
+        GROUP BY
+            dp."OTC",
+            fps.year
+        ORDER BY
+            dp."OTC",
+            fps.year
+    """
+
+    df = pd.read_sql(query, engine)
+
+    # Replace OTC flag with category names
+    df["category"] = df["OTC"].map({
+        0: "Rx",
+        1: "OTC"
+    })
+
+    # Convert values to billions
+    df["sales_value_billion"] = df["sales_value"] / 1_000_000_000
+    df["sales_volume_billion"] = df["sales_volume"] / 1_000_000_000
+
+    # Calculate contribution percentages
+    df["sales_value_percentage"] = (
+        df["sales_value"]
+        / df.groupby("year")["sales_value"].transform("sum")
+        * 100
+    )
+
+    df["sales_volume_percentage"] = (
+        df["sales_volume"]
+        / df.groupby("year")["sales_volume"].transform("sum")
+        * 100
+    )
+
+    # First row: Sales Value and Sales Volume
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown(
+            '<div class="chart-title">Sales Value by OTC Status (Billion IRR)</div>',
+            unsafe_allow_html=True
+        )
+
+        fig = px.bar(
+            df,
+            x="category",
+            y="sales_value_billion",
+            color="year",
+            barmode="group",
+            text_auto=",.2f",
+            labels={
+                "category": "Product Type",
+                "sales_value_billion": "Sales Value (Billion IRR)",
+                "year": "Year"
+            }
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+
+    with col2:
+        st.markdown(
+            '<div class="chart-title">Sales Volume by OTC Status (Billion Units)</div>',
+            unsafe_allow_html=True
+        )
+
+        fig = px.bar(
+            df,
+            x="category",
+            y="sales_volume_billion",
+            color="year",
+            barmode="group",
+            text_auto=".2f",
+            labels={
+                "category": "Product Type",
+                "sales_volume_billion": "Sales Volume (Billion Units)",
+                "year": "Year"
+            }
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+
+    # Second row: Contribution
+    col3, col4 = st.columns(2)
+
+    with col3:
+        st.markdown(
+            '<div class="chart-title">Sales Value Contribution by OTC Status (%)</div>',
+            unsafe_allow_html=True
+        )
+
+        fig = px.bar(
+            df,
+            x="year",
+            y="sales_value_percentage",
+            color="category",
+            barmode="relative",
+            text_auto=".1f",
+            labels={
+                "year": "Year",
+                "sales_value_percentage": "Sales Value Contribution (%)",
+                "category": "Product Type"
+            }
+        )
+
+        fig.update_layout(
+            yaxis=dict(range=[0, 100], ticksuffix="%")
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+
+    with col4:
+        st.markdown(
+            '<div class="chart-title">Sales Volume Contribution by OTC Status (%)</div>',
+            unsafe_allow_html=True
+        )
+
+        fig = px.bar(
+            df,
+            x="year",
+            y="sales_volume_percentage",
+            color="category",
+            barmode="relative",
+            text_auto=".1f",
+            labels={
+                "year": "Year",
+                "sales_volume_percentage": "Sales Volume Contribution (%)",
+                "category": "Product Type"
+            }
+        )
+
+        fig.update_layout(
+            yaxis=dict(range=[0, 100], ticksuffix="%")
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+# --------------------------------------------------
 # Page navigation
 # --------------------------------------------------
 
@@ -855,3 +1005,6 @@ elif page == "Distributor Analysis":
 
 elif page == "ATC Analysis":
     show_atc_analysis()
+
+elif page == "OTC vs. RX Analysis":
+    show_otc_analysis()

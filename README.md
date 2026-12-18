@@ -166,8 +166,24 @@ The contribution charts use 100% stacked columns to compare the distribution of 
 
 ### 5. OTC vs. Rx Analysis
 
-Provides a comparison of Sales Value and Sales Volume between OTC and prescription products.
+Compares pharmaceutical sales between OTC (Over-the-Counter) and Rx (Prescription) products across 1401 and 1402.
 
+The dashboard includes four visualizations:
+
+- Sales Value by OTC Status (Billion IRR)
+- Sales Volume by OTC Status (Billion Units)
+- Sales Value Contribution by OTC Status (%)
+- Sales Volume Contribution by OTC Status (%)
+
+The contribution charts use 100% stacked columns to compare the share of OTC and Rx products in total sales value and sales volume for each year.
+
+**Sales Value and Sales Volume by OTC Status**
+
+![OTC vs Rx Analysis - Sales](dashboard/screenshots/OTCvsRxAnalysis_1.png)
+
+**OTC vs Rx Contribution**
+
+![OTC vs Rx Analysis - Contribution](dashboard/screenshots/OTCvsRxAnalysis_2.png)
 ## Key Findings
 
 ### Sales Performance
