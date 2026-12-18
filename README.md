@@ -156,18 +156,11 @@ Update `DATABASE_URL` with your PostgreSQL connection details.
 
 ### 4. Prepare source data
 
-The source Excel files are included in the repository under:
-
-```text
-data/raw/
-```
-
 The expected filenames are:
 
 - `1401.xlsx`
 - `1402.xlsx`
 
-These source files are not included in the repository.
 
 ### 5. Create database tables
 
