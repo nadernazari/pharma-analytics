@@ -127,6 +127,12 @@ The PostgreSQL database uses a dimensional model consisting of the following tab
 
 The fact table stores sales transactions and references the corresponding dimension tables through foreign keys.
 
+## Data Model
+
+The database follows a Star Schema design, consisting of one fact table and four dimension tables. A separate staging table is used during the ETL process.
+
+![Pharma Analytics Data Model](docs/data_model.png)
+
 ## Dashboard
 
 The interactive dashboard is developed using Streamlit and Plotly.
@@ -206,6 +212,74 @@ Key observations:
 - Total Sales Value increased by approximately 53.84% in 1402 compared with 1401.
 - Total Sales Volume decreased by approximately 6.36%.
 - Sales Value increased despite a decline in Sales Volume.
+
+### Supplier Performance
+
+The analysis of the top 10 suppliers by Sales Value in 1402 reveals the following insights:
+
+- **Dr. Abidi Pharmaceutical** ranked first with approximately 103.1 trillion IRR in Sales Value, followed by **Actoverco** with 91.6 trillion IRR.
+- **Behestan Darou** recorded the highest Sales Value growth among the listed suppliers with sales in both years, increasing by 194.41%.
+- **Sina Gene** entered the top 10 in 1402 with approximately 71.5 trillion IRR in Sales Value, while no sales were recorded for this supplier in 1401. Therefore, its percentage growth is not defined.
+- **Darou Pakhsh** was the only supplier in the top 10 with a decline in Sales Value, decreasing by 1.58%.
+
+Regarding Sales Volume:
+
+- **Dr. Abidi Pharmaceutical** had the highest Sales Volume among the top 10 suppliers, with approximately 3.95 billion units in 1402.
+- **Actoverco** ranked second with approximately 3.61 billion units.
+- **Behestan Darou** recorded the highest Sales Volume growth among suppliers with sales in both years, increasing by 124.41%.
+- Sales Volume declined for Exir, Darou Pakhsh, Alborz Darou, and Tehran Shimi.
+
+These results show that Sales Value and Sales Volume do not always move in the same direction. For example, Exir recorded a 44.78% increase in Sales Value despite a 22.69% decrease in Sales Volume.
+
+### Distributor Performance
+
+The top 10 distributors were selected based on Sales Volume in 1402.
+
+Key observations:
+
+- **Darou Pakhsh Distribution** ranked first with approximately 5.00 billion units, followed by **Hejrat Distribution** with 4.66 billion units.
+- **Alborz Distribution** ranked third with approximately 4.11 billion units.
+- **Elite Darou** recorded the highest Sales Volume growth among distributors with sales in both years, increasing by 16.58%.
+- **Razi Distribution** and **Exir Pharmaceutical Distribution** entered the top 10 in 1402, with no sales recorded for either distributor in 1401.
+
+Regarding Sales Value:
+
+- All distributors with sales in both years recorded positive Sales Value growth.
+- **Elite Darou** achieved the highest Sales Value growth among these distributors, increasing by 61.09%.
+- Darou Pakhsh Distribution recorded a 29.75% increase in Sales Value despite a 19.97% decline in Sales Volume.
+- Hejrat Distribution and Alborz Distribution also experienced declining Sales Volume while their Sales Value increased.
+
+These findings highlight the difference between distributor performance measured by Sales Value and Sales Volume.
+
+### ATC Level 1 Analysis
+
+The ATC analysis compares pharmaceutical sales across therapeutic categories using the first character of each ATC code.
+
+Key observations for 1402:
+
+- **Group A** recorded the highest Sales Value, accounting for 17.08% of total Sales Value.
+- **Group J** ranked second in Sales Value with a 14.96% contribution.
+- **Group L** recorded the highest Sales Value growth among categories with data in both years, increasing by 108.72%.
+- **Group N** accounted for the largest share of Sales Volume at 22.40%, followed by Groups A and C with 20.58% and 18.68%, respectively.
+- **Group V** recorded the highest Sales Volume growth, increasing by 43.37%, although its contribution to total Sales Volume remained below 1%.
+- Groups L and S also experienced Sales Volume growth, while the other categories with data in both years recorded declines.
+
+The results show that the leading categories differ depending on whether performance is measured by Sales Value or Sales Volume. For example, Group L accounted for 12.19% of total Sales Value but only 0.66% of Sales Volume in 1402.
+
+The `Unknown` category appears only in 1401 because some products did not have an ATC code. Therefore, a direct year-over-year comparison is not available for this category.
+
+### OTC vs. Rx Analysis
+
+The analysis compares sales performance between over-the-counter (OTC) and prescription (Rx) products.
+
+Key observations:
+
+- Rx products accounted for approximately 89.17% of total Sales Value in 1402, while OTC products represented 10.83%.
+- Rx products contributed 79.17% of total Sales Volume, compared with 20.83% for OTC products.
+- Sales Value increased by 57.37% for Rx products and 29.87% for OTC products.
+- Sales Volume declined for both categories, decreasing by 6.18% for Rx and 7.05% for OTC products.
+
+These results indicate that Rx products represent the largest share of the pharmaceutical market in terms of both Sales Value and Sales Volume. Both categories experienced higher Sales Value despite lower Sales Volume.
 
 ## Data Assumptions and Business Rules
 
